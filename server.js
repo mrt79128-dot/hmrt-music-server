@@ -38,9 +38,10 @@ const server = http.createServer((req, res) => {
       const audio = !!data.audio;
       const id = Date.now().toString(36);
       const out = path.join(FILES, id + '.%(ext)s');
+      const extra = ['--extractor-args','youtube:player_client=android,ios,web','--no-warnings'];
       const args = audio
-        ? ['-x', '--audio-format', 'mp3', '--no-playlist', '-o', out, url]
-        : ['-f', 'bv*[height<=720]+ba/b[height<=720]/b', '--merge-output-format', 'mp4',
+        ? [...extra,'-x', '--audio-format', 'mp3', '--no-playlist', '-o', out, url]
+        : [...extra,'-f', 'bv*[height<=720]+ba/b[height<=720]/b', '--merge-output-format', 'mp4',
            '--no-playlist', '-o', out, url];
       console.log('Descargando', audio ? 'audio' : 'video', url);
       execFile(YTDLP, args, { timeout: 10 * 60 * 1000 }, (err) => {
