@@ -38,7 +38,12 @@ const server = http.createServer((req, res) => {
       const audio = !!data.audio;
       const id = Date.now().toString(36);
       const out = path.join(FILES, id + '.%(ext)s');
-      const extra = ['--extractor-args','youtube:player_client=web,android,ios','--js-runtimes','node','--no-warnings'];
+      // Clientes que si usan PO token (mweb/tv/web_safari); web,android,ios
+      // morian antes de pedir token. Deno viene con yt-dlp[deno] y es el
+      // runtime JS por defecto; node queda de respaldo.
+      const extra = ['--extractor-args','youtube:player_client=mweb,tv,web_safari',
+        '--extractor-args','youtubepot-bgutilhttp:base_url=http://127.0.0.1:4416',
+        '--js-runtimes','deno','--js-runtimes','node','--no-warnings'];
       const args = audio
         ? [...extra,'-x', '--audio-format', 'mp3', '--no-playlist', '-o', out, url]
         : [...extra,'-f', 'bv*[height<=720]+ba/b[height<=720]/b', '--merge-output-format', 'mp4',
