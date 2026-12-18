@@ -4,6 +4,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const { execFile } = require('child_process');
+const crypto = require('crypto');
 const YTDLP = 'yt-dlp';
 const FILES = path.join(__dirname, 'files');
 fs.mkdirSync(FILES, { recursive: true });
@@ -18,7 +19,7 @@ function sendJson(res, obj) {
 const TELEBOTS = {
   "ok": true,
   "app": "TeleBots",
-  "version": "2.5",
+  "version": "2.6",
   "anuncio": "Próximamente los bots de la empresa ✈",
   "mantenimiento": false,
   "mensajeMantenimiento": "TeleBots está en mantenimiento, vuelve en un rato.",
@@ -26,10 +27,45 @@ const TELEBOTS = {
   "canales": []
 };
 
-// Keys de TeleBots (despues se generan desde el panel)
+// Keys de TeleBots: solo se guarda el HASH, nunca la key en texto
+// (despues se generan desde el panel guardando su hash)
 const KEYS = [
-  { key: 'Vexel v1', activa: true, nota: 'key inicial' },
+  { hash: '3fe8dd9e6603b8bf84a382dbf124192f808e427635600b7e64a2a3681fab3b20', activa: true, nota: 'key inicial' },
 ];
+const SECRET = process.env.TELEBOTS_SECRET || crypto.randomBytes(32).toString('hex');
+const intentos = new Map(); // ip -> {fallos, hasta}
+
+function hashKey(k) {
+  return crypto.createHash('sha256').update(String(k || '').trim().toLowerCase()).digest('hex');
+}
+function buscarKey(k) {
+  const h = Buffer.from(hashKey(k));
+  return KEYS.find(x => x.activa && x.hash.length === h.length &&
+    crypto.timingSafeEqual(Buffer.from(x.hash), h));
+}
+function crearToken(keyHash) {
+  const payload = Buffer.from(JSON.stringify({
+    k: keyHash.slice(0, 16),
+    exp: Date.now() + 7 * 24 * 60 * 60 * 1000,
+  })).toString('base64url');
+  const firma = crypto.createHmac('sha256', SECRET).update(payload).digest('base64url');
+  return payload + '.' + firma;
+}
+function verificarToken(token) {
+  try {
+    const [payload, firma] = String(token || '').split('.');
+    if (!payload || !firma) return false;
+    const esperada = crypto.createHmac('sha256', SECRET).update(payload).digest('base64url');
+    if (firma.length !== esperada.length ||
+        !crypto.timingSafeEqual(Buffer.from(firma), Buffer.from(esperada))) return false;
+    const data = JSON.parse(Buffer.from(payload, 'base64url').toString());
+    if (!data.exp || data.exp < Date.now()) return false;
+    return KEYS.some(x => x.activa && x.hash.slice(0, 16) === data.k);
+  } catch { return false; }
+}
+function ipDe(req) {
+  return String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '?').split(',')[0].trim();
+}
 
 const server = http.createServer((req, res) => {
   if (req.method === 'GET' && req.url === '/ping') return sendJson(res, { ok: true, app: 'H-MRT MUSIC server' });
@@ -37,17 +73,49 @@ const server = http.createServer((req, res) => {
     let body = '';
     req.on('data', c => body += c);
     req.on('end', () => {
+      const ip = ipDe(req);
+      const reg = intentos.get(ip);
+      if (reg && reg.hasta > Date.now()) {
+        return sendJson(res, { ok: false, bloqueado: true,
+          mensaje: 'Demasiados intentos, espera unos minutos' });
+      }
       let data = {};
       try { data = JSON.parse(body); } catch {}
-      const k = String(data.key || '').trim().toLowerCase();
-      const found = KEYS.find(x => x.activa && x.key.trim().toLowerCase() === k);
-      return sendJson(res, found
-        ? { ok: true, mensaje: 'Key valida, bienvenido a TeleBots' }
-        : { ok: false, mensaje: 'Key invalida o desactivada' });
+      const found = buscarKey(data.key);
+      // respuesta con pausa para frenar fuerza bruta
+      setTimeout(() => {
+        if (found) {
+          intentos.delete(ip);
+          return sendJson(res, { ok: true, token: crearToken(found.hash),
+            mensaje: 'Key valida, bienvenido a TeleBots' });
+        }
+        const r = intentos.get(ip) || { fallos: 0, hasta: 0 };
+        r.fallos += 1;
+        if (r.fallos >= 8) { r.hasta = Date.now() + 10 * 60 * 1000; r.fallos = 0; }
+        intentos.set(ip, r);
+        return sendJson(res, { ok: false, mensaje: 'Key invalida o desactivada' });
+      }, 700);
     });
     return;
   }
-  if (req.method === 'GET' && (req.url === '/telebots' || req.url.startsWith('/telebots?'))) return sendJson(res, TELEBOTS);
+  if (req.method === 'GET' && (req.url === '/telebots' || req.url.startsWith('/telebots?'))) {
+    // Publico: solo anuncio/version/mantenimiento, el catalogo va con token
+    const { bots, canales, ...publico } = TELEBOTS;
+    return sendJson(res, { ...publico, bots: [], canales: [] });
+  }
+  if (req.method === 'POST' && req.url === '/telebots') {
+    let body = '';
+    req.on('data', c => body += c);
+    req.on('end', () => {
+      let data = {};
+      try { data = JSON.parse(body); } catch {}
+      const found = data.token && verificarToken(data.token)
+        ? true : (data.key ? buscarKey(data.key) : null);
+      if (!found) return sendJson(res, { ok: false, mensaje: 'Key o token invalido' });
+      return sendJson(res, TELEBOTS);
+    });
+    return;
+  }
   if (req.method === 'GET' && req.url.startsWith('/file/')) {
     const name = path.basename(decodeURIComponent(req.url.slice(6)));
     const file = path.join(FILES, name);
