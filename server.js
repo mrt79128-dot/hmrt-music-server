@@ -18,119 +18,12 @@ function sendJson(res, obj) {
 const TELEBOTS = {
   "ok": true,
   "app": "TeleBots",
-  "version": "2.2",
-  "anuncio": "Bienvenido a TeleBots Premium ✈",
+  "version": "2.4",
+  "anuncio": "Próximamente los bots de la empresa ✈",
   "mantenimiento": false,
   "mensajeMantenimiento": "TeleBots está en mantenimiento, vuelve en un rato.",
-  "bots": [
-    {
-      "name": "BotFather",
-      "user": "BotFather",
-      "desc": "Crea y configura tus propios bots de Telegram paso a paso.",
-      "cat": "Creadores",
-      "emoji": "👑"
-    },
-    {
-      "name": "Manybot",
-      "user": "Manybot",
-      "desc": "Crea tu bot sin programar, con comandos y menús propios.",
-      "cat": "Creadores",
-      "emoji": "🤖"
-    },
-    {
-      "name": "Stickers",
-      "user": "Stickers",
-      "desc": "Crea tus paquetes de stickers y súbelos a Telegram.",
-      "cat": "Stickers",
-      "emoji": "🎨"
-    },
-    {
-      "name": "GIF",
-      "user": "gif",
-      "desc": "Busca GIFs en cualquier chat escribiendo @gif y lo que buscas.",
-      "cat": "Diversión",
-      "emoji": "🎬"
-    },
-    {
-      "name": "Vid",
-      "user": "vid",
-      "desc": "Busca y comparte videos de YouTube sin salir del chat.",
-      "cat": "Diversión",
-      "emoji": "📺"
-    },
-    {
-      "name": "GameBot",
-      "user": "gamebot",
-      "desc": "Juegos para jugar con tus amigos dentro de Telegram.",
-      "cat": "Diversión",
-      "emoji": "🎮"
-    },
-    {
-      "name": "Pic",
-      "user": "pic",
-      "desc": "Busca imágenes en cualquier chat con @pic.",
-      "cat": "Útiles",
-      "emoji": "🖼"
-    },
-    {
-      "name": "Like",
-      "user": "like",
-      "desc": "Agrega botones de me gusta a tus mensajes y canales.",
-      "cat": "Útiles",
-      "emoji": "👍"
-    },
-    {
-      "name": "Vote",
-      "user": "vote",
-      "desc": "Crea encuestas y votaciones para tus grupos.",
-      "cat": "Útiles",
-      "emoji": "🗳"
-    },
-    {
-      "name": "Skeddy",
-      "user": "SkeddyBot",
-      "desc": "Recordatorios rápidos: te avisa a la hora que le digas.",
-      "cat": "Útiles",
-      "emoji": "⏰"
-    },
-    {
-      "name": "Controller Bot",
-      "user": "ControllerBot",
-      "desc": "Publica en tus canales con botones, reacciones y formato.",
-      "cat": "Admin",
-      "emoji": "📢"
-    },
-    {
-      "name": "Livegram",
-      "user": "LivegramBot",
-      "desc": "Chat en vivo para tu canal: tus seguidores te escriben por el bot.",
-      "cat": "Admin",
-      "emoji": "💬"
-    }
-  ],
-  "canales": [
-    {
-      "name": "Telegram",
-      "user": "telegram",
-      "desc": "Canal oficial de noticias de Telegram.",
-      "cat": "Útiles",
-      "emoji": "✈"
-    },
-    {
-      "name": "Telegram Tips",
-      "user": "TelegramTips",
-      "desc": "Trucos y funciones de Telegram explicados fácil.",
-      "cat": "Útiles",
-      "emoji": "💡"
-    },
-    {
-      "name": "BotNews",
-      "user": "BotNews",
-      "desc": "Novedades de la plataforma de bots de Telegram.",
-      "cat": "Creadores",
-      "emoji": "🤖"
-    }
-  ]
+  "bots": [],
+  "canales": []
 };
 
 const server = http.createServer((req, res) => {
