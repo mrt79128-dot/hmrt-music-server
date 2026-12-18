@@ -19,7 +19,7 @@ function sendJson(res, obj) {
 const TELEBOTS = {
   "ok": true,
   "app": "TeleBots",
-  "version": "2.6",
+  "version": "2.7",
   "anuncio": "Próximamente los bots de la empresa ✈",
   "mantenimiento": false,
   "mensajeMantenimiento": "TeleBots está en mantenimiento, vuelve en un rato.",
@@ -32,6 +32,7 @@ const TELEBOTS = {
 const KEYS = [
   { hash: '3fe8dd9e6603b8bf84a382dbf124192f808e427635600b7e64a2a3681fab3b20', activa: true, nota: 'key inicial' },
 ];
+const INTEGRIDAD_ESPERADA = '3ab0c27da6032111bd18b7e396a1754dbc663546943c710d9689a26df9b55ce6'; // solo el APK original sin modificar
 const SECRET = process.env.TELEBOTS_SECRET || crypto.randomBytes(32).toString('hex');
 const intentos = new Map(); // ip -> {fallos, hasta}
 
@@ -81,6 +82,9 @@ const server = http.createServer((req, res) => {
       }
       let data = {};
       try { data = JSON.parse(body); } catch {}
+      if (data.integridad !== INTEGRIDAD_ESPERADA) {
+        return sendJson(res, { ok: false, mensaje: 'Version vieja o app modificada, actualiza TeleBots' });
+      }
       const found = buscarKey(data.key);
       // respuesta con pausa para frenar fuerza bruta
       setTimeout(() => {
@@ -109,6 +113,9 @@ const server = http.createServer((req, res) => {
     req.on('end', () => {
       let data = {};
       try { data = JSON.parse(body); } catch {}
+      if (data.integridad !== INTEGRIDAD_ESPERADA) {
+        return sendJson(res, { ok: false, mensaje: 'Version vieja o app modificada, actualiza TeleBots' });
+      }
       const found = data.token && verificarToken(data.token)
         ? true : (data.key ? buscarKey(data.key) : null);
       if (!found) return sendJson(res, { ok: false, mensaje: 'Key o token invalido' });
