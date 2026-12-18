@@ -18,7 +18,7 @@ function sendJson(res, obj) {
 const TELEBOTS = {
   "ok": true,
   "app": "TeleBots",
-  "version": "2.4",
+  "version": "2.5",
   "anuncio": "Próximamente los bots de la empresa ✈",
   "mantenimiento": false,
   "mensajeMantenimiento": "TeleBots está en mantenimiento, vuelve en un rato.",
@@ -26,8 +26,27 @@ const TELEBOTS = {
   "canales": []
 };
 
+// Keys de TeleBots (despues se generan desde el panel)
+const KEYS = [
+  { key: 'Vexel v1', activa: true, nota: 'key inicial' },
+];
+
 const server = http.createServer((req, res) => {
   if (req.method === 'GET' && req.url === '/ping') return sendJson(res, { ok: true, app: 'H-MRT MUSIC server' });
+  if (req.method === 'POST' && req.url === '/verificar-key') {
+    let body = '';
+    req.on('data', c => body += c);
+    req.on('end', () => {
+      let data = {};
+      try { data = JSON.parse(body); } catch {}
+      const k = String(data.key || '').trim().toLowerCase();
+      const found = KEYS.find(x => x.activa && x.key.trim().toLowerCase() === k);
+      return sendJson(res, found
+        ? { ok: true, mensaje: 'Key valida, bienvenido a TeleBots' }
+        : { ok: false, mensaje: 'Key invalida o desactivada' });
+    });
+    return;
+  }
   if (req.method === 'GET' && (req.url === '/telebots' || req.url.startsWith('/telebots?'))) return sendJson(res, TELEBOTS);
   if (req.method === 'GET' && req.url.startsWith('/file/')) {
     const name = path.basename(decodeURIComponent(req.url.slice(6)));
