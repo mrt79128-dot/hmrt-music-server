@@ -89,8 +89,8 @@ let VEXEL_VINCULOS = [];
 let VEXEL_CHAT = [];
 let KEYS_GENERADAS = [];
 let VEXEL_ACTUALIZACION = {
-  clientes: { version:'1.4', url:'https://muse.ai/files/1483087384880150/2242703093009589/dk2asfwbewe01ay7y0hxa5r9/VEXEL.apk', notas:'Logos nuevos y actualizacion dentro de la app' },
-  admin: { version:'1.3', url:'https://muse.ai/files/1483087384880150/1489748709185227/z3220tojk8gkdq7u0zor2g9h/VEXEL-ADMIN.apk', notas:'Logos nuevos, imagenes y actualizaciones desde el servidor' }
+  clientes: { version:'1.4', url:'https://muse.ai/files/1483087384880150/1701956208299696/w57rkw8cjrlqmykz5eymghx6/VEXEL.apk', notas:'Logos nuevos y actualizacion dentro de la app' },
+  admin: { version:'1.3', url:'https://muse.ai/files/1483087384880150/1463230805523110/sw01c4fr3kawuyaf738qe9sd/VEXEL-ADMIN.apk', notas:'Logos nuevos, imagenes y actualizaciones desde el servidor' }
 };
 let VEXEL_IMAGENES = { logo:'https://raw.githubusercontent.com/mrt79128-dot/hmrt-music-server/main/logo-vexel.png', logoAdmin:'https://raw.githubusercontent.com/mrt79128-dot/hmrt-music-server/main/logo-vexel-admin.png', whatsapp:'', telegram:'', discord:'', banner:'' }; // {id,prefijo,hash,creada,expira,nota,activa,usos}
 let VEXEL_SOPORTE = [];
