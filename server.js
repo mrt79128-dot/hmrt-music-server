@@ -75,8 +75,8 @@ function ipDe(req) {
 }
 
 // ===== VEXEL: bots de WhatsApp, Telegram y Discord =====
-const INTEGRIDAD_VEXEL = '3c3269e02295960d04fa0de810b80b5298c04a8a0262acd8a1ebdc6bcce59b77';
-const INTEGRIDAD_VEXEL_ADMIN = '4bdf18c10e8362a406d91a2cc5b4b046b31ed7c9db8350480de733469237fce0';
+const INTEGRIDAD_VEXEL = '8b528a67c841d08ee65c3c0b6bc1c915ced074519ab6404bdaf1ed80738005e8';
+const INTEGRIDAD_VEXEL_ADMIN = '44ef15ca1dadbb33c7228ad543ffe115435d2712f61e9fd1224f1bfef280597c';
 const ADMIN_KEY_HASH = '22215993f640132c912e31dfcbe9ed7a14585d308465cec1acdc9b2667960245';
 let VEXEL_BOTS = [
   { id:'wa-besti', red:'whatsapp', nombre:'Besti', usuario:'Bot personal', descripcion:'Tu bot personal en tu mismo numero: IA, descargas, view-once y mas.', tipo:'free', estado:'aprobado', emoji:'🐺', link:'' },
@@ -87,13 +87,14 @@ let VEXEL_BOTS = [
 ];
 let VEXEL_VINCULOS = [];
 let VEXEL_CHAT = [];
-let KEYS_GENERADAS = []; // {id,prefijo,hash,creada,expira,nota,activa,usos}
+let KEYS_GENERADAS = [];
+let VEXEL_IMAGENES = { logo:'', whatsapp:'', telegram:'', discord:'', banner:'' }; // {id,prefijo,hash,creada,expira,nota,activa,usos}
 let VEXEL_SOPORTE = [];
 function vexelPublico() {
   const conteo = { whatsapp:0, telegram:0, discord:0, free:0, paga:0, total:VEXEL_BOTS.filter(b => b.estado !== 'pendiente').length };
   for (const b of VEXEL_BOTS) { if (b.estado === 'pendiente') continue; if (conteo[b.red] !== undefined) conteo[b.red]++; conteo[b.tipo === 'paga' ? 'paga' : 'free']++; }
-  return { ok:true, app:'VEXEL', version:'1.2', anuncio:'Bots de WhatsApp, Telegram y Discord en un solo lugar',
-    mantenimiento:false, conteo };
+  return { ok:true, app:'VEXEL', version:'1.3', anuncio:'Bots de WhatsApp, Telegram y Discord en un solo lugar',
+    mantenimiento:false, conteo, imagenes: VEXEL_IMAGENES };
 }
 function leerBody(req, cb) {
   let body=''; req.on('data',c=>{ body+=c; if (body.length > 20000) req.destroy(); });
@@ -283,6 +284,15 @@ const server = http.createServer((req, res) => {
         if (!b) return sendJson(res, { ok:false, mensaje:'No existe' });
         b.estado = 'aprobado';
         return sendJson(res, { ok:true, mensaje:'Bot aprobado y publicado' });
+      }
+      if (req.url === '/vexel/admin/imagenes') {
+        for (const campo of ['logo','whatsapp','telegram','discord','banner']) {
+          if (data[campo] !== undefined) {
+            const url = String(data[campo] || '').trim().slice(0, 500);
+            VEXEL_IMAGENES[campo] = /^https:\/\//i.test(url) ? url : '';
+          }
+        }
+        return sendJson(res, { ok:true, mensaje:'Imagenes actualizadas', imagenes: VEXEL_IMAGENES });
       }
       return sendJson(res, { ok:false, mensaje:'Ruta admin no existe' });
     });
