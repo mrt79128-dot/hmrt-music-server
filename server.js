@@ -75,7 +75,8 @@ function ipDe(req) {
 }
 
 // ===== VEXEL: bots de WhatsApp, Telegram y Discord =====
-const INTEGRIDAD_VEXEL = '6e6ebf018b21268f38bff9a9d59a88167f29195b80245113c313a59d9597b28e';
+const INTEGRIDAD_VEXEL_ANTERIOR = '6e6ebf018b21268f38bff9a9d59a88167f29195b80245113c313a59d9597b28e';
+const INTEGRIDAD_VEXEL = '26bbf869f17e90d4ce9002e54df2990aa554c03f37c0ec1ad698c267b61c7092';
 const INTEGRIDAD_VEXEL_ADMIN = 'be068ee59b586ff97bd2a0701a78c67886cfcfa8f870f7094600ff9e55dfde15';
 const ADMIN_KEY_HASH = '22215993f640132c912e31dfcbe9ed7a14585d308465cec1acdc9b2667960245';
 let VEXEL_BOTS = [
@@ -89,7 +90,7 @@ let VEXEL_VINCULOS = [];
 let VEXEL_CHAT = [];
 let KEYS_GENERADAS = [];
 let VEXEL_ACTUALIZACION = {
-  clientes: { version:'1.4', url:'https://muse.ai/files/1483087384880150/1701956208299696/w57rkw8cjrlqmykz5eymghx6/VEXEL.apk', notas:'Logos nuevos y actualizacion dentro de la app' },
+  clientes: { version:'1.5', url:'https://muse.ai/files/1483087384880150/1849025266248893/6vhr4vvo3q87pwmjis7b14nk/VEXEL.apk', notas:'Ya no se puede subir bots desde la app de clientes' },
   admin: { version:'1.3', url:'https://muse.ai/files/1483087384880150/1463230805523110/sw01c4fr3kawuyaf738qe9sd/VEXEL-ADMIN.apk', notas:'Logos nuevos, imagenes y actualizaciones desde el servidor' }
 };
 let VEXEL_IMAGENES = { logo:'https://raw.githubusercontent.com/mrt79128-dot/hmrt-music-server/main/logo-vexel.png', logoAdmin:'https://raw.githubusercontent.com/mrt79128-dot/hmrt-music-server/main/logo-vexel-admin.png', whatsapp:'', telegram:'', discord:'', banner:'' }; // {id,prefijo,hash,creada,expira,nota,activa,usos}
@@ -97,7 +98,7 @@ let VEXEL_SOPORTE = [];
 function vexelPublico() {
   const conteo = { whatsapp:0, telegram:0, discord:0, free:0, paga:0, total:VEXEL_BOTS.filter(b => b.estado !== 'pendiente').length };
   for (const b of VEXEL_BOTS) { if (b.estado === 'pendiente') continue; if (conteo[b.red] !== undefined) conteo[b.red]++; conteo[b.tipo === 'paga' ? 'paga' : 'free']++; }
-  return { ok:true, app:'VEXEL', version:'1.4', anuncio:'Bots de WhatsApp, Telegram y Discord en un solo lugar',
+  return { ok:true, app:'VEXEL', version:'1.5', anuncio:'Bots de WhatsApp, Telegram y Discord en un solo lugar',
     mantenimiento:false, conteo, imagenes: VEXEL_IMAGENES, actualizacion: VEXEL_ACTUALIZACION };
 }
 function leerBody(req, cb) {
@@ -324,7 +325,7 @@ const server = http.createServer((req, res) => {
       regRL.fallos += 1;
       intentos.set('rl:' + ipRL, regRL);
       if (regRL.fallos > 180) return sendJson(res, { ok:false, mensaje:'Demasiadas peticiones, espera un rato' });
-      if (data.integridad !== INTEGRIDAD_VEXEL) {
+      if (data.integridad !== INTEGRIDAD_VEXEL && data.integridad !== INTEGRIDAD_VEXEL_ANTERIOR) {
         return sendJson(res, { ok:false, mensaje:'Version vieja o app modificada, actualiza VEXEL' });
       }
       if (req.url === '/vexel/verificar-key') {
