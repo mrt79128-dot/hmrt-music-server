@@ -88,7 +88,7 @@ let VEXEL_BOTS = [
 let VEXEL_VINCULOS = [];
 let VEXEL_CHAT = [];
 let KEYS_GENERADAS = [];
-let VEXEL_IMAGENES = { logo:'', whatsapp:'', telegram:'', discord:'', banner:'' }; // {id,prefijo,hash,creada,expira,nota,activa,usos}
+let VEXEL_IMAGENES = { logo:'https://raw.githubusercontent.com/mrt79128-dot/hmrt-music-server/main/logo-vexel.png', logoAdmin:'https://raw.githubusercontent.com/mrt79128-dot/hmrt-music-server/main/logo-vexel-admin.png', whatsapp:'', telegram:'', discord:'', banner:'' }; // {id,prefijo,hash,creada,expira,nota,activa,usos}
 let VEXEL_SOPORTE = [];
 function vexelPublico() {
   const conteo = { whatsapp:0, telegram:0, discord:0, free:0, paga:0, total:VEXEL_BOTS.filter(b => b.estado !== 'pendiente').length };
@@ -286,7 +286,7 @@ const server = http.createServer((req, res) => {
         return sendJson(res, { ok:true, mensaje:'Bot aprobado y publicado' });
       }
       if (req.url === '/vexel/admin/imagenes') {
-        for (const campo of ['logo','whatsapp','telegram','discord','banner']) {
+        for (const campo of ['logo','logoAdmin','whatsapp','telegram','discord','banner']) {
           if (data[campo] !== undefined) {
             const url = String(data[campo] || '').trim().slice(0, 500);
             VEXEL_IMAGENES[campo] = /^https:\/\//i.test(url) ? url : '';
