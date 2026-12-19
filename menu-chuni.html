@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Menú · CHUNI 👑 H-M-B-S</title>
+<meta name="description" content="Menú interactivo de CHUNI, el bot premium de WhatsApp H-M-B-S: stickers, descargas, imágenes, video y control de grupo.">
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:#050807;color:#f2f5f2;min-height:100vh;
+    background-image:
+      radial-gradient(600px 300px at 85% -60px,rgba(57,255,106,.20),transparent 60%),
+      radial-gradient(500px 260px at -10% 120px,rgba(245,197,66,.14),transparent 60%);
+  }
+  .wrap{max-width:560px;margin:0 auto;padding:18px 14px 40px}
+  header{text-align:center;padding:10px 4px 4px}
+  .crown{font-size:44px;line-height:1;filter:drop-shadow(0 0 14px rgba(245,197,66,.55))}
+  h1{
+    margin:6px 0 0;font-size:46px;letter-spacing:3px;font-weight:900;font-style:italic;
+    background:linear-gradient(92deg,#39ff6a 10%,#eaffef 45%,#f5c542 90%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    text-shadow:0 0 26px rgba(57,255,106,.18);
+  }
+  .sub{margin-top:2px;font-size:13px;letter-spacing:4px;color:#f5c542;font-weight:700}
+  .brand{margin-top:6px;font-size:12px;letter-spacing:2px;color:#9fb3a4}
+  .count{
+    display:inline-block;margin-top:12px;padding:5px 14px;border-radius:999px;
+    border:1px solid rgba(57,255,106,.45);color:#39ff6a;font-size:13px;font-weight:700;
+    background:rgba(57,255,106,.07);
+  }
+  .search{position:sticky;top:10px;z-index:5;margin:18px 0 12px}
+  .search input{
+    width:100%;padding:14px 16px 14px 44px;border-radius:16px;border:1px solid #22352a;
+    background:#0d1511 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%2339ff6a' stroke-width='2.4'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E") no-repeat 15px center;
+    color:#f2f5f2;font-size:16px;outline:none;box-shadow:0 8px 24px rgba(0,0,0,.45);
+  }
+  .search input:focus{border-color:#39ff6a}
+  .search input::placeholder{color:#7d8f83}
+  .chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{
+    flex:0 0 auto;padding:9px 15px;border-radius:999px;border:1px solid #26382d;
+    background:#0d1511;color:#cfe3d4;font-size:14px;font-weight:600;cursor:pointer;
+  }
+  .chip.on{background:linear-gradient(92deg,#1fae4c,#39ff6a);color:#04140a;border-color:transparent}
+  .cat{margin:18px 2px 10px;font-size:15px;letter-spacing:2px;color:#f5c542;font-weight:800}
+  .card{
+    display:flex;gap:13px;align-items:flex-start;width:100%;text-align:left;cursor:pointer;
+    background:linear-gradient(180deg,#101a13,#0b120d);border:1px solid #1e2f24;border-radius:18px;
+    padding:14px;margin:0 0 10px;color:inherit;font:inherit;
+  }
+  .card:active{border-color:#39ff6a}
+  .num{
+    flex:0 0 auto;width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;
+    font-size:19px;font-weight:900;color:#04140a;
+    background:linear-gradient(145deg,#39ff6a,#17b84b);
+    box-shadow:0 4px 14px rgba(57,255,106,.25);
+  }
+  .num.gold{background:linear-gradient(145deg,#ffe08a,#f5c542);box-shadow:0 4px 14px rgba(245,197,66,.25)}
+  .num.big{font-size:23px}
+  .info{flex:1;min-width:0}
+  .name{font-size:16.5px;font-weight:800;line-height:1.25}
+  .desc{font-size:13.5px;color:#a9bcae;line-height:1.4;margin-top:2px}
+  .chev{flex:0 0 auto;color:#39ff6a;font-size:18px;padding-top:12px;transition:transform .18s}
+  .card.open .chev{transform:rotate(90deg)}
+  .detail{display:none;margin-top:11px;padding-top:11px;border-top:1px dashed #26382d}
+  .card.open .detail{display:block}
+  .uso{font-size:14px;line-height:1.55;color:#e6f2e8;background:rgba(57,255,106,.06);
+       border:1px solid rgba(57,255,106,.22);border-radius:12px;padding:10px 12px}
+  .uso b{color:#39ff6a}
+  .copy{
+    margin-top:10px;width:100%;padding:11px;border-radius:12px;border:0;cursor:pointer;
+    background:linear-gradient(92deg,#f5c542,#ffe08a);color:#241a02;font-size:14.5px;font-weight:800;
+  }
+  .copy.ok{background:linear-gradient(92deg,#1fae4c,#39ff6a);color:#04140a}
+  .price{display:flex;gap:10px;margin:0 0 10px}
+  .price>div{
+    flex:1;text-align:center;background:linear-gradient(180deg,#171208,#0e0c06);
+    border:1px solid rgba(245,197,66,.4);border-radius:18px;padding:16px 6px;
+  }
+  .price .p{font-size:27px;font-weight:900;color:#f5c542}
+  .price .t{font-size:12.5px;letter-spacing:1.5px;color:#cbbd93;margin-top:3px;font-weight:700}
+  .empty{display:none;text-align:center;color:#8fa695;padding:34px 10px;font-size:15px}
+  footer{margin-top:26px;text-align:center;color:#7d8f83;font-size:12.5px;line-height:1.7}
+  footer .b{color:#f5c542;letter-spacing:2px;font-weight:800}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="crown">👑</div>
+    <h1>CHUNI</h1>
+    <div class="sub">MENÚ INTERACTIVO</div>
+    <div class="brand">✦ H-M-B-S ✦ BOT PREMIUM DE WHATSAPP</div>
+    <div><span class="count" id="count"></span></div>
+  </header>
+
+  <div class="search"><input id="q" type="search" placeholder="Busca una función… ej. sticker, TikTok, filtros" autocomplete="off"></div>
+  <div class="chips" id="chips"></div>
+  <div id="list"></div>
+  <div class="empty" id="empty">😕 No encontré eso, bro.<br>Prueba con otra palabra o toca <b>Todo</b>.</div>
+
+  <footer>
+    Esta página solo muestra el menú 📋<br>
+    Para usar una función, escríbele a <b>CHUNI</b> en WhatsApp: manda <b>menu</b> y responde con el número.<br>
+    <span class="b">✦ H-M-B-S ✦</span>
+  </footer>
+</div>
+
+<script>
+var CATS = [
+  {id:'todo',      label:'✨ Todo'},
+  {id:'crear',     label:'🎨 Crear'},
+  {id:'descargar', label:'⬇️ Descargar'},
+  {id:'grupo',     label:'🛡️ Grupo'},
+  {id:'premium',   label:'💎 Premium / Precios'}
+];
+var CATNAME = {crear:'🎨 CREAR', descargar:'⬇️ DESCARGAR', grupo:'🛡️ GRUPO · SOLO ADMINS', premium:'💎 PREMIUM / PRECIOS'};
+
+// Funciones reales de CHUNI (MENU_LIST / MENU_TEXT de bot.js). La 10 no existe.
+var F = [
+  // ---- Crear ----
+  {cat:'crear', n:'1',  icon:'🔊', name:'Sticker con sonido', desc:'Video → sticker que suena 🎵 (máx. 5 seg)', uso:'Manda <b>menu</b>, responde <b>1</b> y mándame el video. También: foto + nota de voz (máx. 10 seg).', copy:'menu'},
+  {cat:'crear', n:'2',  icon:'🖼️', name:'Sticker normal', desc:'Foto o video → sticker al instante', uso:'Manda <b>menu</b>, responde <b>2</b> y mándame tu foto o video.', copy:'menu'},
+  {cat:'crear', n:'16', icon:'👑', name:'Sticker premium 3D', desc:'Video → sticker que se sale de la pantalla', uso:'Manda <b>menu</b>, responde <b>16</b> y mándame el video. Sale en 3D, de los premium 👑', copy:'menu', gold:true},
+  {cat:'crear', n:'7',  icon:'🎨', name:'Generar imagen', desc:'Dime qué quieres ver y te lo dibujo ✨', uso:'Manda <b>menu</b>, responde <b>7</b> y dime qué imagen quieres. Ej: <i>un gato astronauta con lentes</i>.', copy:'menu'},
+  {cat:'crear', n:'11', icon:'📷', name:'Generar QR', desc:'Texto o link → código QR', uso:'Manda <b>menu</b>, responde <b>11</b> y pásame el texto o link.', copy:'menu'},
+  {cat:'crear', n:'15', icon:'🎬', name:'Generar video', desc:'Dime qué quieres ver y te hago el video 🎥', uso:'Manda <b>menu</b>, responde <b>15</b> y dime qué video quieres. Ej: <i>un gato bailando en la playa</i>.', copy:'menu'},
+  // ---- Descargar ----
+  {cat:'descargar', n:'3',  icon:'🎵', name:'TikTok sin marca', desc:'Pasa el link → video sin marca de agua', uso:'Manda <b>menu</b>, responde <b>3</b> y pega el link de TikTok. O dime directo: <i>descarga este TikTok + link</i>.', copy:'menu'},
+  {cat:'descargar', n:'4',  icon:'🎧', name:'Música en MP3', desc:'YouTube o Spotify → canción en MP3 🎶', uso:'Manda <b>menu</b>, responde <b>4</b> y pásame el link o el nombre de la canción.', copy:'menu'},
+  {cat:'descargar', n:'5',  icon:'📹', name:'YouTube a video', desc:'Link o nombre → video de YouTube', uso:'Manda <b>menu</b>, responde <b>5</b> y pásame el link o el nombre del video.', copy:'menu'},
+  {cat:'descargar', n:'6',  icon:'📸', name:'Instagram', desc:'Link público → video de Instagram', uso:'Manda <b>menu</b>, responde <b>6</b> y pega el link (tiene que ser público).', copy:'menu'},
+  {cat:'descargar', n:'8',  icon:'📘', name:'Facebook', desc:'Link público → video de Facebook', uso:'Manda <b>menu</b>, responde <b>8</b> y pega el link (tiene que ser público).', copy:'menu'},
+  {cat:'descargar', n:'9',  icon:'🎵', name:'Video a audio MP3', desc:'Manda un video → solo el audio', uso:'Manda <b>menu</b>, responde <b>9</b> y mándame el video.', copy:'menu'},
+  {cat:'descargar', n:'12', icon:'📁', name:'MediaFire', desc:'Pasa el link → archivo descargado', uso:'Manda <b>menu</b>, responde <b>12</b> y pega el link de MediaFire. Te lo mando como documento.', copy:'menu'},
+  {cat:'descargar', n:'13', icon:'🎬', name:'Películas', desc:'Busca por nombre y te la consigo 🍿', uso:'Manda <b>menu</b>, responde <b>13</b> y dime el nombre de la película.', copy:'menu'},
+  {cat:'descargar', n:'14', icon:'📌', name:'Pinterest', desc:'Link → video o imagen de Pinterest', uso:'Manda <b>menu</b>, responde <b>14</b> y pega el link de Pinterest.', copy:'menu'},
+  // ---- Grupo (solo admins, con #chuni) ----
+  {cat:'grupo', n:'🛡️', icon:'', name:'Filtros de moderación', desc:'Anti-link, anti-árabes, anti-spam y anti-groserías', uso:'En el grupo escribe <b>#chuni filtros</b> y prende o apaga cada filtro. Anti-link: 3 oportunidades y a la tercera sale. Groserías: 3 advertencias y expulsión.', copy:'#chuni filtros'},
+  {cat:'grupo', n:'👋', icon:'', name:'Bienvenida', desc:'Saluda a los que entran al grupo, on/off', uso:'En el grupo: <b>#chuni menu</b> → Control del grupo → Bienvenida. Solo admins.', copy:'#chuni menu'},
+  {cat:'grupo', n:'📣', icon:'', name:'Tag todos', desc:'Menciona a todo el grupo de una', uso:'En el grupo escribe <b>#chuni tagall</b> y tu mensaje. Solo admins.', copy:'#chuni tagall'},
+  {cat:'grupo', n:'👑', icon:'', name:'Admins e info del grupo', desc:'Quiénes son admins y datos del grupo', uso:'En el grupo escribe <b>#chuni admins</b> o <b>#chuni infogrupo</b>.', copy:'#chuni admins'},
+  {cat:'grupo', n:'🥾', icon:'', name:'Sacar / hacer admin / quitar admin', desc:'Control de miembros mencionando a la persona', uso:'En el grupo: <b>#chuni menu</b> → Control del grupo, y mencionas a la persona. Pide confirmación antes. Solo admins y el bot debe ser admin.', copy:'#chuni menu'},
+  {cat:'grupo', n:'👥', icon:'', name:'Bot para todos', desc:'Que todos usen funciones y descargas, no solo admins', uso:'En el grupo: <b>#chuni menu</b> → Control del grupo → Bot para todos. La moderación y el control siguen solo para admins.', copy:'#chuni menu'},
+  {cat:'grupo', n:'🤖', icon:'', name:'IA del grupo', desc:'CHUNI platica en el grupo: solo admins o todos', uso:'En el grupo: <b>#chuni menu</b> → Control del grupo → IA del grupo. Eliges si responde solo a admins o a todos.', copy:'#chuni menu'},
+  {cat:'grupo', n:'🔴', icon:'', name:'Apagar / prender el bot (/off · /on)', desc:'Silencio total en ese grupo hasta prenderlo', uso:'En el grupo escribe <b>/off</b> para apagar a CHUNI ahí (no responde ni modera) y <b>/on</b> para prenderlo. Solo admins.', copy:'/off'},
+  {cat:'grupo', n:'🎛️', icon:'', name:'Modo botones / sin botones', desc:'Menú con botones o pura plática en texto', uso:'Escribe <b>#modo</b> y elige: Botones (lista y botones) o Sin botones (le dices qué quieres con palabras).', copy:'#modo'},
+  {cat:'grupo', n:'🎙️', icon:'', name:'Modo voz', desc:'Las respuestas de CHUNI llegan como audios', uso:'Escribe <b>modo voz on</b> y te respondo con notas de voz. Con <b>modo voz off</b> vuelvo a texto.', copy:'modo voz on'},
+  // ---- Premium / Precios ----
+  {cat:'premium', n:'🎁', icon:'', name:'Prueba gratis 7 días', desc:'Solo en privado: prueba todo sin pagar', uso:'Escríbele a CHUNI en privado y tu prueba de 7 días empieza sola. En grupos no hay prueba: ahí va licencia de grupo.', copy:'menu', gold:true},
+  {cat:'premium', n:'🔑', icon:'', name:'Activar licencia', desc:'Manda la imagen de tu licencia y se activa sola', uso:'Mándale a CHUNI la <b>foto de tu licencia</b> (la del QR) y se activa sin comandos. Hay privada, solo grupal y privada + grupal.', copy:'menu', gold:true},
+  {cat:'premium', n:'⭐', icon:'', name:'XP y descuentos', desc:'Usar funciones te da XP y descuentos', uso:'Cada función completada da XP. Con XP acumulado tienes descuento al renovar tu licencia: 100 XP = 10%, 300 = 20%, 1000 = 30%.', copy:'menu', gold:true}
+];
+
+var list = document.getElementById('list');
+var chips = document.getElementById('chips');
+var q = document.getElementById('q');
+var empty = document.getElementById('empty');
+var cat = 'todo';
+
+document.getElementById('count').textContent =
+  F.filter(function(f){return /^[0-9]+$/.test(f.n)}).length + ' funciones + control de grupo 👑';
+
+CATS.forEach(function(c){
+  var b = document.createElement('button');
+  b.className = 'chip' + (c.id === cat ? ' on' : '');
+  b.textContent = c.label;
+  b.onclick = function(){ cat = c.id; render(); };
+  b.dataset.cat = c.id;
+  chips.appendChild(b);
+});
+
+function norm(s){ return String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''); }
+
+function render(){
+  Array.prototype.forEach.call(chips.children, function(b){
+    b.classList.toggle('on', b.dataset.cat === cat);
+  });
+  var term = norm(q.value.trim());
+  list.innerHTML = '';
+  var shown = 0, lastCat = '';
+  F.forEach(function(f){
+    if (cat !== 'todo' && f.cat !== cat) return;
+    if (term && norm(f.n + ' ' + f.name + ' ' + f.desc).indexOf(term) === -1) return;
+    if (f.cat !== lastCat && !term) {
+      lastCat = f.cat;
+      var h = document.createElement('div');
+      h.className = 'cat'; h.textContent = CATNAME[f.cat];
+      list.appendChild(h);
+      if (f.cat === 'premium') {
+        var pr = document.createElement('div');
+        pr.className = 'price';
+        pr.innerHTML =
+          '<div><div class="p">$30</div><div class="t">SEMANA · MXN</div></div>' +
+          '<div><div class="p">$50</div><div class="t">QUINCENA · MXN</div></div>' +
+          '<div><div class="p">$150</div><div class="t">MES · MXN</div></div>';
+        list.appendChild(pr);
+      }
+    }
+    shown++;
+    var card = document.createElement('button');
+    card.className = 'card';
+    var big = !/^[0-9]+$/.test(f.n);
+    card.innerHTML =
+      '<div class="num' + (f.gold ? ' gold' : '') + (big ? ' big' : '') + '">' + f.n + '</div>' +
+      '<div class="info"><div class="name">' + (f.icon ? f.icon + ' ' : '') + f.name + '</div>' +
+      '<div class="desc">' + f.desc + '</div>' +
+      '<div class="detail"><div class="uso">' + f.uso + '</div>' +
+      '<button class="copy" type="button">📋 Copiar: ' + f.copy + '</button></div></div>' +
+      '<div class="chev">›</div>';
+    card.onclick = function(){ card.classList.toggle('open'); };
+    var cp = card.querySelector('.copy');
+    cp.onclick = function(ev){
+      ev.stopPropagation();
+      var done = function(){
+        cp.textContent = '✅ Copiado, pégalo en el chat con CHUNI';
+        cp.classList.add('ok');
+        setTimeout(function(){ cp.textContent = '📋 Copiar: ' + f.copy; cp.classList.remove('ok'); }, 2200);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(f.copy).then(done, function(){ fallback(); });
+      } else fallback();
+      function fallback(){
+        var ta = document.createElement('textarea');
+        ta.value = f.copy; document.body.appendChild(ta);
+        ta.select(); try { document.execCommand('copy'); } catch(e){}
+        document.body.removeChild(ta); done();
+      }
+    };
+    list.appendChild(card);
+  });
+  empty.style.display = shown ? 'none' : 'block';
+}
+q.addEventListener('input', render);
+render();
+</script>
+</body>
+</html>
