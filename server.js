@@ -11,7 +11,7 @@ fs.mkdirSync(FILES, { recursive: true });
 
 function sendJson(res, obj) {
   const b = JSON.stringify(obj);
-  res.writeHead(200, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' });
+  res.writeHead(200, { 'Content-Type': 'application/json', 'X-Content-Type-Options':'nosniff', 'Cache-Control':'no-store', 'Referrer-Policy':'no-referrer' });
   res.end(b);
 }
 
@@ -41,13 +41,19 @@ function hashKey(k) {
 }
 function buscarKey(k) {
   const h = Buffer.from(hashKey(k));
-  return KEYS.find(x => x.activa && x.hash.length === h.length &&
+  const inicial = KEYS.find(x => x.activa && x.hash.length === h.length &&
     crypto.timingSafeEqual(Buffer.from(x.hash), h));
+  if (inicial) return inicial;
+  const gen = (typeof KEYS_GENERADAS !== 'undefined' ? KEYS_GENERADAS : []).find(x =>
+    x.activa && (!x.expira || x.expira > Date.now()) &&
+    x.hash.length === h.length && crypto.timingSafeEqual(Buffer.from(x.hash), h));
+  if (gen) { gen.usos = (gen.usos || 0) + 1; return gen; }
+  return null;
 }
 function crearToken(keyHash) {
   const payload = Buffer.from(JSON.stringify({
     k: keyHash.slice(0, 16),
-    exp: Date.now() + 7 * 24 * 60 * 60 * 1000,
+    exp: Date.now() + 24 * 60 * 60 * 1000,
   })).toString('base64url');
   const firma = crypto.createHmac('sha256', SECRET).update(payload).digest('base64url');
   return payload + '.' + firma;
@@ -69,27 +75,28 @@ function ipDe(req) {
 }
 
 // ===== VEXEL: bots de WhatsApp, Telegram y Discord =====
-const INTEGRIDAD_VEXEL = 'cda1216d71109185d21891211e0f1f5d47905055a1c3d0d51b6afa6fb7c58ff4';
-const INTEGRIDAD_VEXEL_ADMIN = '211cfbc112a1bc5dc75ff2d4e953cb3840040157fb398481358865ba1beb5cd3';
+const INTEGRIDAD_VEXEL = '3c3269e02295960d04fa0de810b80b5298c04a8a0262acd8a1ebdc6bcce59b77';
+const INTEGRIDAD_VEXEL_ADMIN = '4bdf18c10e8362a406d91a2cc5b4b046b31ed7c9db8350480de733469237fce0';
 const ADMIN_KEY_HASH = '22215993f640132c912e31dfcbe9ed7a14585d308465cec1acdc9b2667960245';
 let VEXEL_BOTS = [
-  { id:'wa-besti', red:'whatsapp', nombre:'Besti', usuario:'Bot personal', descripcion:'Tu bot personal en tu mismo numero: IA, descargas, view-once y mas.', tipo:'free', emoji:'🐺', link:'' },
-  { id:'wa-chuni', red:'whatsapp', nombre:'CHUNI', usuario:'Bot premium', descripcion:'Bot de grupos premium: moderacion, descargas, IA y funciones.', tipo:'paga', emoji:'👑', link:'' },
-  { id:'wa-publico', red:'whatsapp', nombre:'Bot Publico', usuario:'Gratis para todos', descripcion:'Crea tu propio bot de WhatsApp gratis desde la pagina.', tipo:'free', emoji:'🤖', link:'https://hmbs.dpdns.org' },
-  { id:'tg-1', red:'telegram', nombre:'Bot de Telegram 1', usuario:'@empresa', descripcion:'Bot de Telegram de la empresa, proximamente.', tipo:'free', emoji:'✈️', link:'' },
-  { id:'tg-2', red:'telegram', nombre:'Bot de Telegram 2', usuario:'@empresa', descripcion:'Bot premium de Telegram de la empresa, proximamente.', tipo:'paga', emoji:'💎', link:'' },
+  { id:'wa-besti', red:'whatsapp', nombre:'Besti', usuario:'Bot personal', descripcion:'Tu bot personal en tu mismo numero: IA, descargas, view-once y mas.', tipo:'free', estado:'aprobado', emoji:'🐺', link:'' },
+  { id:'wa-chuni', red:'whatsapp', nombre:'CHUNI', usuario:'Bot premium', descripcion:'Bot de grupos premium: moderacion, descargas, IA y funciones.', tipo:'paga', estado:'aprobado', emoji:'👑', link:'' },
+  { id:'wa-publico', red:'whatsapp', nombre:'Bot Publico', usuario:'Gratis para todos', descripcion:'Crea tu propio bot de WhatsApp gratis desde la pagina.', tipo:'free', estado:'aprobado', emoji:'🤖', link:'https://hmbs.dpdns.org' },
+  { id:'tg-1', red:'telegram', nombre:'Bot de Telegram 1', usuario:'@empresa', descripcion:'Bot de Telegram de la empresa, proximamente.', tipo:'free', estado:'aprobado', emoji:'✈️', link:'' },
+  { id:'tg-2', red:'telegram', nombre:'Bot de Telegram 2', usuario:'@empresa', descripcion:'Bot premium de Telegram de la empresa, proximamente.', tipo:'paga', estado:'aprobado', emoji:'💎', link:'' },
 ];
 let VEXEL_VINCULOS = [];
 let VEXEL_CHAT = [];
+let KEYS_GENERADAS = []; // {id,prefijo,hash,creada,expira,nota,activa,usos}
 let VEXEL_SOPORTE = [];
 function vexelPublico() {
-  const conteo = { whatsapp:0, telegram:0, discord:0, free:0, paga:0, total:VEXEL_BOTS.length };
-  for (const b of VEXEL_BOTS) { if (conteo[b.red] !== undefined) conteo[b.red]++; conteo[b.tipo === 'paga' ? 'paga' : 'free']++; }
-  return { ok:true, app:'VEXEL', version:'1.1', anuncio:'Bots de WhatsApp, Telegram y Discord en un solo lugar',
+  const conteo = { whatsapp:0, telegram:0, discord:0, free:0, paga:0, total:VEXEL_BOTS.filter(b => b.estado !== 'pendiente').length };
+  for (const b of VEXEL_BOTS) { if (b.estado === 'pendiente') continue; if (conteo[b.red] !== undefined) conteo[b.red]++; conteo[b.tipo === 'paga' ? 'paga' : 'free']++; }
+  return { ok:true, app:'VEXEL', version:'1.2', anuncio:'Bots de WhatsApp, Telegram y Discord en un solo lugar',
     mantenimiento:false, conteo };
 }
 function leerBody(req, cb) {
-  let body=''; req.on('data',c=>body+=c);
+  let body=''; req.on('data',c=>{ body+=c; if (body.length > 20000) req.destroy(); });
   req.on('end',()=>{ let d={}; try{d=JSON.parse(body);}catch{} cb(d); });
 }
 
@@ -237,11 +244,58 @@ const server = http.createServer((req, res) => {
         VEXEL_CHAT.push({ id:'msg-' + Date.now(), nombre:'👑 ADMIN', mensaje, fecha: Date.now() });
         return sendJson(res, { ok:true, mensaje:'Enviado', chat: VEXEL_CHAT.slice(-80) });
       }
+      if (req.url === '/vexel/admin/generar-key') {
+        const prefijo = String(data.prefijo || 'VEXEL').trim().toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0, 12) || 'VEXEL';
+        const dias = Number(data.dias);
+        const expira = (!dias || dias <= 0) ? null : Date.now() + Math.min(dias, 3650) * 24*60*60*1000;
+        const abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        const parte = () => Array.from({length:4}, () => abc[crypto.randomInt(abc.length)]).join('');
+        const key = prefijo + '-' + parte() + '-' + parte();
+        const registro = { id:'key-' + Date.now(), prefijo, hash: hashKey(key),
+          creada: Date.now(), expira, nota: String(data.nota || '').trim().slice(0, 60),
+          activa: true, usos: 0 };
+        KEYS_GENERADAS.push(registro);
+        return sendJson(res, { ok:true, mensaje:'Key generada', key,
+          expira, prefijo, nota: registro.nota });
+      }
+      if (req.url === '/vexel/admin/keys') {
+        return sendJson(res, { ok:true, keys: [...KEYS_GENERADAS].reverse().map(k => ({
+          id:k.id, prefijo:k.prefijo, creada:k.creada, expira:k.expira,
+          nota:k.nota, activa:k.activa, usos:k.usos || 0,
+          vencida: !!(k.expira && k.expira < Date.now()) })) });
+      }
+      if (req.url === '/vexel/admin/key-revocar') {
+        const k = KEYS_GENERADAS.find(x => x.id === data.id);
+        if (!k) return sendJson(res, { ok:false, mensaje:'No existe' });
+        k.activa = false;
+        return sendJson(res, { ok:true, mensaje:'Key revocada' });
+      }
+      if (req.url === '/vexel/admin/key-extender') {
+        const k = KEYS_GENERADAS.find(x => x.id === data.id);
+        if (!k) return sendJson(res, { ok:false, mensaje:'No existe' });
+        const dias = Math.max(1, Math.min(Number(data.dias) || 7, 3650));
+        k.expira = Math.max(Date.now(), k.expira || Date.now()) + dias * 24*60*60*1000;
+        k.activa = true;
+        return sendJson(res, { ok:true, mensaje:'Key extendida ' + dias + ' dias', expira:k.expira });
+      }
+      if (req.url === '/vexel/admin/bot-aprobar') {
+        const b = VEXEL_BOTS.find(x => x.id === data.id);
+        if (!b) return sendJson(res, { ok:false, mensaje:'No existe' });
+        b.estado = 'aprobado';
+        return sendJson(res, { ok:true, mensaje:'Bot aprobado y publicado' });
+      }
       return sendJson(res, { ok:false, mensaje:'Ruta admin no existe' });
     });
   }
   if (req.method === 'POST' && req.url.startsWith('/vexel/')) {
     return leerBody(req, (data) => {
+      const ipRL = ipDe(req);
+      const ahoraRL = Date.now();
+      const regRL = intentos.get('rl:' + ipRL) || { fallos:0, hasta:0 };
+      if (regRL.hasta < ahoraRL) { regRL.fallos = 0; regRL.hasta = ahoraRL + 10*60*1000; }
+      regRL.fallos += 1;
+      intentos.set('rl:' + ipRL, regRL);
+      if (regRL.fallos > 180) return sendJson(res, { ok:false, mensaje:'Demasiadas peticiones, espera un rato' });
       if (data.integridad !== INTEGRIDAD_VEXEL) {
         return sendJson(res, { ok:false, mensaje:'Version vieja o app modificada, actualiza VEXEL' });
       }
@@ -263,7 +317,7 @@ const server = http.createServer((req, res) => {
       const autorizado = data.token && verificarToken(data.token);
       if (!autorizado) return sendJson(res, { ok:false, mensaje:'Key o token invalido' });
       if (req.url === '/vexel/catalogo') {
-        return sendJson(res, { ...vexelPublico(), bots: VEXEL_BOTS });
+        return sendJson(res, { ...vexelPublico(), bots: VEXEL_BOTS.filter(b => b.estado !== 'pendiente') });
       }
       if (req.url === '/vexel/subir-bot') {
         const red = ['whatsapp','telegram','discord'].includes(data.red) ? data.red : null;
@@ -274,9 +328,9 @@ const server = http.createServer((req, res) => {
           descripcion: String(data.descripcion || '').trim().slice(0, 160),
           tipo: data.tipo === 'paga' ? 'paga' : 'free',
           emoji: String(data.emoji || '🤖').slice(0, 4),
-          link: String(data.link || '').trim().slice(0, 200) };
+          link: /^https:\/\//i.test(String(data.link || '').trim()) ? String(data.link).trim().slice(0, 200) : '', estado:'pendiente' };
         VEXEL_BOTS.push(bot);
-        return sendJson(res, { ok:true, mensaje:'Bot subido a ' + red, bot, conteo: vexelPublico().conteo });
+        return sendJson(res, { ok:true, mensaje:'Bot enviado a revision de los admins', bot, conteo: vexelPublico().conteo });
       }
       if (req.url === '/vexel/vincular') {
         const bot = VEXEL_BOTS.find(b => b.id === data.botId);
